@@ -36,12 +36,20 @@ public class Initializr {
     private static void loadProperties() {
 		try {
 	//try (FileInputStream input = new FileInputStream("config.properties"))  si el archivo esta en misma carpeta, NO con jpackage
-		    // Obtiene el path del .exe o .jar
-		    String path = new File(Initializr.class.getProtectionDomain()
-		            .getCodeSource().getLocation()
-		            .toURI()).getParent();
-		
-		    File configFile = new File(path, "config.properties");
+		    // Con el lanzador (fullcars-launcher) este jar corre desde %LOCALAPPDATA% y config.properties
+		    // queda en la carpeta de instalacion: el lanzador pasa su ruta en la propiedad fullcars.config.
+		    // Sin lanzador (jar directo o Eclipse) se busca al lado del jar, como antes.
+		    File configFile;
+		    String configPath = System.getProperty("fullcars.config");
+		    if (configPath != null && !configPath.isBlank()) {
+		        configFile = new File(configPath);
+		    } else {
+		        // Obtiene el path del .exe o .jar
+		        String path = new File(Initializr.class.getProtectionDomain()
+		                .getCodeSource().getLocation()
+		                .toURI()).getParent();
+		        configFile = new File(path, "config.properties");
+		    }
 		
 		    try (FileInputStream input = new FileInputStream(configFile)) {
 		        properties.load(input);
