@@ -74,6 +74,7 @@ import views.components.DatePickerS;
 import views.components.JPopupMenuModifyDelete;
 import views.components.LightTheme;
 import views.components.PaymentDetailDialog;
+import views.components.SalePaymentsDialog;
 import views.transactions.MultiPaymentDialog;
 
 public class CustomerSummaryHistory extends JPanel implements Refreshable {
@@ -352,7 +353,7 @@ public class CustomerSummaryHistory extends JPanel implements Refreshable {
      * Si el archivo ya existe devuelve el primero libre agregando " (1)", " (2)"... antes de la extension, como hace
      * Windows con las descargas: "Resumen_Quique_28-9-2026.pdf" -> "Resumen_Quique_28-9-2026 (1).pdf".
      */
-    static File archivoLibre(File file) {
+    public static File archivoLibre(File file) {
         if (!file.exists()) return file;
         String name = file.getName();
         int dot = name.lastIndexOf('.');
@@ -683,6 +684,20 @@ public class CustomerSummaryHistory extends JPanel implements Refreshable {
             }
         });*/
         
+        // Doble click: en una venta, los pagos que recibio; en un saldo a favor por excedente, el pago que lo genero.
+        saleTable.setToolTipText("Doble click en una venta para ver los pagos que recibió");
+        saleTable.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() != 2) return;
+                int viewRow = saleTable.rowAtPoint(e.getPoint());
+                if (viewRow < 0) return;
+                Object src = saleRowSources.get(saleTable.convertRowIndexToModel(viewRow));
+                if (src instanceof SalePendingInfo sale) SalePaymentsDialog.show(sale.getSaleId());
+                else if (src instanceof CreditInfo credit && credit.getPayId() != null) PaymentDetailDialog.show(credit.getPayId());
+            }
+        });
+
         saleTablePanel = new JPanel(new BorderLayout());
         saleTablePanel.add(LightTheme.createSubTitle("Ventas Pendientes y Creditos a Favor"), BorderLayout.NORTH);
         saleTablePanel.add(new JScrollPane(saleTable), BorderLayout.CENTER);

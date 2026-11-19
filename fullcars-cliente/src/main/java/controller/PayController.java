@@ -7,7 +7,9 @@ import Utils.ServerException;
 import data.service.ClienteRestPayments;
 import dtos.MultiPaymentRequest;
 import dtos.MultiPaymentResponse;
+import dtos.PaymentApplicationResponse;
 import dtos.PendingSalesResponse;
+import dtos.SalePaymentsResponse;
 import model.client.entities.Pay;
 
 public class PayController {
@@ -28,6 +30,14 @@ public class PayController {
 
 	public List<MultiPaymentResponse> searchPayments(String query) throws ServerException, IOException {
 		return payService.searchPayments(query);
+	}
+
+	public PaymentApplicationResponse getApplication(Long payId) throws ServerException, IOException {
+		return payService.getApplication(payId);
+	}
+
+	public SalePaymentsResponse getSalePayments(Long saleId) throws ServerException, IOException {
+		return payService.getSalePayments(saleId);
 	}
 
 }

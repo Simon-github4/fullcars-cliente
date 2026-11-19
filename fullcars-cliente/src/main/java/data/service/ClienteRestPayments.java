@@ -16,7 +16,9 @@ import InitClass.Initializr;
 import Utils.ServerException;
 import dtos.MultiPaymentRequest;
 import dtos.MultiPaymentResponse;
+import dtos.PaymentApplicationResponse;
 import dtos.PendingSalesResponse;
+import dtos.SalePaymentsResponse;
 import model.client.entities.Pay;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -172,5 +174,32 @@ public class ClienteRestPayments {
 			throw new IOException("No se pudo obtener el detalle del pago, falla en conexion a servidor");
 		}
 	}
-	
+
+	/** Como se aplico el pago: cuadre, ventas cubiertas con saldo antes/despues y metodos. */
+	public PaymentApplicationResponse getApplication(Long payId) throws ServerException, IOException {
+		return get(ADDRESS + "/" + payId + "/application", PaymentApplicationResponse.class,
+				"No se pudo obtener el detalle del pago, falla en conexion a servidor");
+	}
+
+	/** Pagos aplicados a una venta, con el saldo antes y despues de cada uno. */
+	public SalePaymentsResponse getSalePayments(Long saleId) throws ServerException, IOException {
+		return get(ADDRESS + "/sales/" + saleId, SalePaymentsResponse.class,
+				"No se pudo obtener los pagos de la venta, falla en conexion a servidor");
+	}
+
+	private <T> T get(String url, Class<T> type, String connectionError) throws ServerException, IOException {
+		Request request = new Request.Builder().url(url).get().build();
+		try (Response response = client.newCall(request).execute()) {
+			if (response.isSuccessful() && response.body() != null) {
+				return mapper.readValue(response.body().string(), type);
+			}
+			String errorBody = response.body() != null ? response.body().string() : "Error inesperado";
+			System.err.println("GET " + url + " -> " + response.code() + ": " + errorBody);
+			throw new ServerException(errorBody);
+		} catch (IOException e) {
+			e.printStackTrace();
+			throw new IOException(connectionError);
+		}
+	}
+
 }
