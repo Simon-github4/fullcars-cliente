@@ -5,6 +5,7 @@ import static views.components.TrackingUi.*;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -120,7 +121,8 @@ public class SalePaymentsDialog extends JDialog {
 
         List<PaymentEntry> payments = r.getPayments() != null ? r.getPayments() : List.of();
         body.add(Box.createVerticalStrut(16));
-        body.add(alignLeft(sectionTitle("PAGOS APLICADOS (" + payments.size() + ") — en el orden en que se registraron")));
+        body.add(alignLeft(sectionHeader("PAGOS APLICADOS (" + payments.size() + ") — en el orden en que se registraron",
+                payments.isEmpty() ? null : "Doble click en un pago para ver su detalle")));
         body.add(Box.createVerticalStrut(6));
         if (payments.isEmpty()) {
             body.add(alignLeft(strip("Esta venta todavía no recibió pagos.", AMBER, AMBER_BG)));
@@ -134,12 +136,6 @@ public class SalePaymentsDialog extends JDialog {
         JPanel footer = new JPanel(new BorderLayout());
         footer.setBackground(BACKGROUND);
         footer.setBorder(BorderFactory.createEmptyBorder(6, 18, 12, 18));
-        if (!payments.isEmpty()) {
-            JLabel hint = new JLabel("Doble click en un pago para ver su detalle");
-            hint.setFont(baseFont().deriveFont(Font.ITALIC, 12f));
-            hint.setForeground(MUTED);
-            footer.add(hint, BorderLayout.WEST);
-        }
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
         JButton close = new JButton("Cerrar");
@@ -192,6 +188,7 @@ public class SalePaymentsDialog extends JDialog {
         };
         for (int i = 0; i < table.getColumnCount(); i++) table.getColumnModel().getColumn(i).setCellRenderer(renderer);
         widths(table, 70, 90, 120, 120, 260, 120, 200);
+        table.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); // las filas se abren con doble click
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {

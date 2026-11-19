@@ -24,6 +24,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -45,6 +46,9 @@ final class TrackingUi {
     static final Color CARD = Color.WHITE;
     static final Color BORDER = new Color(222, 226, 230);
     static final Color HEADER_BG = new Color(233, 238, 245);
+    static final Color HINT_BG = new Color(255, 241, 168);
+    static final Color HINT_BORDER = new Color(225, 182, 40);
+    static final Color HINT_FG = new Color(102, 70, 0);
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -104,6 +108,52 @@ final class TrackingUi {
         label.setFont(baseFont().deriveFont(Font.BOLD, 12f));
         label.setForeground(MUTED);
         return label;
+    }
+
+    /** Titulo de seccion y, a la derecha, un aviso resaltado de lo que se puede hacer con la tabla (null: sin aviso). */
+    static JPanel sectionHeader(String title, String hint) {
+        JPanel p = new JPanel(new BorderLayout(12, 0));
+        p.setOpaque(false);
+        JLabel t = sectionTitle(title);
+        t.setVerticalAlignment(SwingConstants.BOTTOM);
+        p.add(t, BorderLayout.WEST);
+        if (hint != null) p.add(hintBadge(hint), BorderLayout.EAST);
+        return p;
+    }
+
+    /** Aviso resaltado en amarillo (tipo post-it, no parece un boton), con una flecha que apunta a la tabla de abajo. */
+    static JLabel hintBadge(String text) {
+        JLabel l = new JLabel(text, new ArrowDownIcon(HINT_FG), SwingConstants.LEFT);
+        l.setIconTextGap(8);
+        l.setOpaque(true);
+        l.setBackground(HINT_BG);
+        l.setForeground(HINT_FG);
+        l.setFont(baseFont().deriveFont(Font.BOLD, 13f));
+        l.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(HINT_BORDER),
+                BorderFactory.createEmptyBorder(5, 10, 5, 12)));
+        return l;
+    }
+
+    /** Triangulo hacia abajo (la fuente del tema no trae la flecha unicode). */
+    private static final class ArrowDownIcon implements javax.swing.Icon {
+        private final Color color;
+
+        ArrowDownIcon(Color color) {
+            this.color = color;
+        }
+
+        @Override
+        public void paintIcon(Component c, java.awt.Graphics g, int x, int y) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.fillPolygon(new int[] { x, x + 10, x + 5 }, new int[] { y + 2, y + 2, y + 9 }, 3);
+            g2.dispose();
+        }
+
+        @Override public int getIconWidth() { return 10; }
+        @Override public int getIconHeight() { return 11; }
     }
 
     /** Franja de aviso o confirmacion. */

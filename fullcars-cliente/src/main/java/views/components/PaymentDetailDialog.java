@@ -5,6 +5,7 @@ import static views.components.TrackingUi.*;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -158,7 +159,8 @@ public class PaymentDetailDialog extends JDialog {
 
         List<SaleApplication> sales = r.getSales() != null ? r.getSales() : List.of();
         body.add(Box.createVerticalStrut(16));
-        body.add(alignLeft(sectionTitle("VENTAS A LAS QUE SE APLICÓ (" + sales.size() + ") — de la más vieja a la más nueva")));
+        body.add(alignLeft(sectionHeader("VENTAS A LAS QUE SE APLICÓ (" + sales.size() + ") — de la más vieja a la más nueva",
+                sales.isEmpty() ? null : "Doble click en una venta para ver todos sus pagos")));
         body.add(Box.createVerticalStrut(6));
         if (sales.isEmpty()) {
             body.add(alignLeft(strip("Este pago no quedó aplicado a ninguna venta.", AMBER, AMBER_BG)));
@@ -188,7 +190,7 @@ public class PaymentDetailDialog extends JDialog {
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         root.add(scroll, BorderLayout.CENTER);
-        root.add(footer(actions, !sales.isEmpty()), BorderLayout.SOUTH);
+        root.add(footer(actions), BorderLayout.SOUTH);
         return root;
     }
 
@@ -289,6 +291,7 @@ public class PaymentDetailDialog extends JDialog {
         if (siniestro) widths(table, 55, 90, 205, 110, 115, 115, 115, 225, 110, 80, 105);
         else widths(table, 55, 90, 205, 115, 115, 115, 225, 110, 80, 105);
 
+        table.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); // las filas se abren con doble click
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -414,16 +417,10 @@ public class PaymentDetailDialog extends JDialog {
         return strip(text, GREEN, GREEN_BG);
     }
 
-    private static JPanel footer(Actions actions, boolean hasSales) {
+    private static JPanel footer(Actions actions) {
         JPanel footer = new JPanel(new BorderLayout());
         footer.setBackground(BACKGROUND);
         footer.setBorder(BorderFactory.createEmptyBorder(6, 18, 12, 18));
-        if (hasSales) {
-            JLabel hint = new JLabel("Doble click en una venta para ver todos sus pagos");
-            hint.setFont(baseFont().deriveFont(Font.ITALIC, 12f));
-            hint.setForeground(MUTED);
-            footer.add(hint, BorderLayout.WEST);
-        }
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
         JButton pdf = new JButton("Comprobante PDF", Icons.PDF.create(18, 18));
