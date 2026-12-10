@@ -51,15 +51,22 @@ final class ClientUpdater {
 
 	private final String serverUrl;
 	private final Path cacheDir;
+	/** Jar del cliente que esta en la PC, al lado del lanzador. Se usa si no hay ninguna version bajada. */
+	private final Path localJar;
 
-	ClientUpdater(String serverUrl, Path cacheDir) {
+	ClientUpdater(String serverUrl, Path cacheDir, Path localJar) {
 		this.serverUrl = serverUrl;
 		this.cacheDir = cacheDir;
+		this.localJar = localJar;
 	}
 
 	/**
-	 * Devuelve el jar a abrir: la version del servidor (bajandola si no esta) o, si el servidor no
-	 * responde o la descarga falla, la ultima version guardada.
+	 * Devuelve el jar a abrir, en este orden:
+	 * <ol>
+	 * <li>la version del servidor (bajandola si no esta);</li>
+	 * <li>si el servidor no responde, no publica versiones o la descarga falla, la ultima version guardada;</li>
+	 * <li>si no hay ninguna guardada, el jar del cliente que esta en la PC al lado del lanzador.</li>
+	 * </ol>
 	 *
 	 * @throws IOException si no hay ninguna version disponible
 	 */
@@ -87,7 +94,12 @@ final class ClientUpdater {
 			LauncherLog.info("Se abre la ultima version guardada: " + saved.get().getFileName());
 			return saved.get();
 		}
-		throw new IOException("No hay ninguna version del cliente guardada en " + cacheDir);
+		if (localJar != null && Files.isRegularFile(localJar)) {
+			LauncherLog.info("No hay versiones guardadas. Se abre el jar de esta PC: " + localJar);
+			return localJar;
+		}
+		throw new IOException("No hay ninguna version del cliente guardada en " + cacheDir
+				+ (localJar != null ? " ni en " + localJar : ""));
 	}
 
 	private Optional<String> fetchServerVersion() {

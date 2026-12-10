@@ -20,7 +20,9 @@ import javax.swing.SwingUtilities;
  *
  * <p>Cada vez que se abre el programa: lee {@code server.url} de {@code config.properties}, le
  * pregunta al backend cual es la version actual del cliente, la baja si esta PC no la tiene y la
- * ejecuta en este mismo proceso. Si el backend no responde, abre la ultima version que ya tenia.
+ * ejecuta en este mismo proceso. Si el backend no responde (o todavia no publica versiones), abre la
+ * ultima version que ya tenia y, si no tiene ninguna, el {@code Fullcarscliente.jar} que este al lado
+ * de este jar.
  *
  * <p>Propiedades del sistema (solo para pruebas, el instalador no las usa):
  * <ul>
@@ -38,6 +40,8 @@ public final class Launcher {
 	private static final String DEFAULT_SERVER_URL = "http://localhost:8080";
 	/** Se usa solo si el jar del cliente no trae Main-Class en el manifest. */
 	private static final String DEFAULT_MAIN_CLASS = "InitClass.Initializr";
+	/** Jar del cliente que puede quedar en la carpeta app\ de la PC, como antes del lanzador. */
+	private static final String LOCAL_CLIENT_JAR = "Fullcarscliente.jar";
 
 	private Launcher() {
 	}
@@ -56,12 +60,13 @@ public final class Launcher {
 
 		Path jar;
 		try {
-			jar = new ClientUpdater(serverUrl, cacheDir).resolveJar();
+			jar = new ClientUpdater(serverUrl, cacheDir, configFile.resolveSibling(LOCAL_CLIENT_JAR)).resolveJar();
 		} catch (IOException e) {
 			LauncherLog.error("No hay version del cliente para abrir", e);
 			showError("No se pudo abrir FullCars.\n\n"
 					+ "No hay conexión con el servidor (" + serverUrl + ") y en esta PC\n"
-					+ "todavía no hay ninguna versión del programa guardada.\n\n"
+					+ "no hay ninguna versión del programa guardada\n"
+					+ "(ni " + LOCAL_CLIENT_JAR + " en la carpeta de FullCars).\n\n"
 					+ "Revisá que la PC del servidor esté prendida y que la dirección\n"
 					+ "del servidor sea la correcta en:\n" + configFile);
 			System.exit(1);

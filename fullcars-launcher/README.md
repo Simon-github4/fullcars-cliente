@@ -8,7 +8,7 @@ Lanzador del cliente FullCars. Es lo que se instala en cada PC en lugar del clie
 2. Pide `GET {server.url}/client/version` y recibe el SHA-256 del jar del cliente que tiene el servidor.
 3. Si esta PC no tiene esa versión, la baja de `GET {server.url}/client/download`, revisa el SHA-256 y la guarda.
 4. Abre el cliente en el mismo proceso y le pasa la ruta de `config.properties` en la propiedad `fullcars.config`.
-5. Si el servidor no responde o la descarga falla, abre la última versión guardada. Si no hay ninguna, muestra un error.
+5. Si el servidor no responde, todavía no publica versiones (404) o la descarga falla, abre la última versión guardada. Si no hay ninguna, abre el `Fullcarscliente.jar` que esté en la carpeta `app\` de la PC (al lado del lanzador). Si tampoco está, muestra un error.
 
 ## Qué tiene que responder el backend
 
@@ -56,11 +56,11 @@ No hace falta volver a correr `jpackage`. `FullCars.exe` solo lee `app\FullCars.
    java-options=-Djpackage.app-version=1.0.0
    ```
 
-3. Borrar `Fullcarscliente.jar`, que ya no se usa.
+3. Dejar `Fullcarscliente.jar`: es el respaldo si el servidor no publica versiones y la PC no bajó ninguna.
 
 `config.properties`, `FullCars.exe`, el runtime y el acceso directo quedan como están. Para volver atrás se restaura el `FullCars.cfg` anterior y se vuelve a poner `Fullcarscliente.jar`.
 
-El backend tiene que tener los endpoints andando antes de pasar una PC: la primera vez que se abre no hay ninguna versión guardada y, sin servidor, el lanzador muestra un error.
+Se puede pasar una PC antes de que el backend tenga los endpoints: mientras tanto el lanzador abre el `Fullcarscliente.jar` de `app\`. Ese jar tiene que ser una versión que funcione con el backend que esté corriendo.
 
 ## Probar sin instalar
 
